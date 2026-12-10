@@ -27,8 +27,11 @@ namespace ige
 	{
 	public:
 		std::ofstream myFile;
+		std::string filename;
 
 		explicit FileLogger(std::string fname);
+
+		void Init();
 
 		~FileLogger();
 

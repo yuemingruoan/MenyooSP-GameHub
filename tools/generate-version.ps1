@@ -59,13 +59,28 @@ function Get-VersionTag {
     }
 
     if ($reachableTags.Count -eq 0) {
-        throw 'No reachable Git tag matching v<major>.<minor>.<patch>[-prerelease] was found.'
+        return $null
     }
 
     return $reachableTags | Sort-Object Height, Tag | Select-Object -First 1
 }
 
+function Get-FallbackVersion {
+    $modJsonPath = Join-Path $PSScriptRoot '..\gamehub\mod.json'
+    if (Test-Path -LiteralPath $modJsonPath) {
+        $manifest = Get-Content -LiteralPath $modJsonPath -Raw | ConvertFrom-Json
+        if ($manifest.version) {
+            return [string]$manifest.version
+        }
+    }
+    return '2.5.0'
+}
+
 function Get-GeneratedVersion($tag) {
+    if ($null -eq $tag) {
+        return Get-FallbackVersion
+    }
+
     if ($tag.Height -eq 0) {
         return $tag.Version
     }
@@ -100,4 +115,8 @@ $header = @"
 "@ -replace "`r?`n", "`r`n"
 
 Write-IfChanged (Join-Path $outputDirectory 'Version.h') $header
-Write-Output "Version $version ($($tag.Height) commits after $($tag.Tag))"
+if ($null -ne $tag) {
+    Write-Output "Version $version ($($tag.Height) commits after $($tag.Tag))"
+} else {
+    Write-Output "Version $version (fallback from gamehub/mod.json)"
+}

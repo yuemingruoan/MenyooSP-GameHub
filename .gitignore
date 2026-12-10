@@ -34,6 +34,10 @@ x86/
 bld/
 Menyoo.asi
 Menyoo.map
+Menyoo.ghmod.dll
+Menyoo.ghmod.exp
+Menyoo.ghmod.lib
+Menyoo.ghmod.map
 [Oo]bj/
 [Ll]og/
 
@@ -350,3 +354,4 @@ ASALocalRun/
 # BeatPulse healthcheck temp database 
 healthchecksdb
 /Solution/source/_Build/bin/Release/moveasi.bat
+dist/

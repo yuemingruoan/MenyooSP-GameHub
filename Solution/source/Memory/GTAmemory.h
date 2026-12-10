@@ -488,8 +488,7 @@ public:
 
 	static inline eGameVersion GetGameVersion()
 	{
-		static eGameVersion __getGameVersion_value = getGameVersion();
-		return __getGameVersion_value;
+		return getGameVersion();
 	}
 
 	static inline bool GetIsEnhanced() {

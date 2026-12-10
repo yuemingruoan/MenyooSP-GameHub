@@ -527,17 +527,19 @@ void Menu::draw_description()
 bool Menu::isBinds()
 {
 	// Open menu - combination of two buttons, or a single button when no combo is bound.
+	// Accept either keyboard or gamepad trigger so F8 works even when a virtual gamepad is active.
 	const Keybinds::KeybindEntry* entry = Keybinds::FindEntry("menu_open");
 	if (entry == nullptr) return false;
 
 	if (suppressMenuToggleUntilRelease)
 	{
-		if (!entry->IsHeld(Keybinds::Context::Auto))
+		if (!entry->IsHeld(Keybinds::Context::Keyboard) && !entry->IsHeld(Keybinds::Context::Gamepad))
 			suppressMenuToggleUntilRelease = false;
 		return false;
 	}
 
-	return entry->WasPressedThisFrame(Keybinds::Context::Auto);
+	return entry->WasPressedThisFrame(Keybinds::Context::Keyboard)
+		|| entry->WasPressedThisFrame(Keybinds::Context::Gamepad);
 }
 bool Menu::IsGameReadyForDeferredInit()
 {

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "package_id": "com.gamehub.gtav.menyoo",
+  "kind": "mod",
+  "version": "2.5.0",
+  "name": "MenyooSP",
+  "description": "Single-player trainer mod for Grand Theft Auto V Legacy (GameHub Standard Native Mod ABI).",
+  "authors": ["MAFINS", "ItsJustCurtis", "GameHub"],
+  "game": {
+    "id": "steam:271590"
+  },
+  "environment": {
+    "game_os": ["windows"],
+    "arches": ["x64"]
+  },
+  "requires_interfaces": {
+    "gamehub.plugin": "^1.0.0",
+    "gamehub.assets": "^1.0.0",
+    "gamehub.writeback": "^1.0.0"
+  },
+  "uses": {
+    "gamehub.plugin": [
+      {
+        "entry": "Menyoo.ghmod.dll",
+        "kind": "native"
+      }
+    ],
+    "gamehub.assets": [
+      {
+        "dir": "menyooStuff",
+        "mount": "menyooStuff"
+      }
+    ],
+    "gamehub.writeback": [
+      {
+        "path": "menyooStuff",
+        "subtree": true,
+        "persist": true
+      },
+      {
+        "path": "menyooLog.txt",
+        "subtree": false,
+        "persist": true
+      }
+    ]
+  }
+}

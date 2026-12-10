@@ -9,7 +9,8 @@ project "Menyoo"
     language "C++"
     cppdialect "C++20"
     characterset "Unicode"
-    targetextension ".asi"
+    targetname "Menyoo.ghmod"
+    targetextension ".dll"
 
     targetdir "Solution/source/%{cfg.buildcfg == 'Release' and '_Build/bin/Release' or 'bin/Debug'}"
     objdir    "Solution/source/%{cfg.buildcfg == 'Release' and '_Build/tmp/Release' or 'tmp/Debug'}"
@@ -46,13 +47,10 @@ project "Menyoo"
         "Solution/external/d3dhook",
         "Solution/external/MinHook/include",
         "Solution/generated",
+        "../../../mod-sdk/Mod-SDK/runtime/native",
     }
 
-    links { "ScriptHookV", "d3d11", "d3dcompiler", "dxgi", "Psapi" }
-
-    libdirs {
-        "Solution/external/ScriptHookV/SDK/lib",
-    }
+    links { "d3d11", "d3dcompiler", "dxgi", "Psapi" }
 
     defines {
         "WIN32",

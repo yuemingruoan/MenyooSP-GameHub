@@ -39,8 +39,17 @@ namespace ige
 	std::ofstream& myLog = menyooLogObject.myFile;
 
 	FileLogger::FileLogger(std::string fname)
+		: filename(std::move(fname))
 	{
-		myFile.open(fname.c_str());
+	}
+
+	void FileLogger::Init()
+	{
+		if (myFile.is_open())
+		{
+			return;
+		}
+		myFile.open(filename.c_str());
 
 		if (myFile.is_open())
 		{
@@ -49,11 +58,10 @@ namespace ige
 			localtime_s(&t, &now);
 
 			myFile << "Menyoo Version: " << MENYOO_CURRENT_VER_ << std::endl;
-			myFile << "Game Version: " << ((g_isEnhanced)?"Enhanced ":"Legacy ") << VersionString(static_cast<eGameVersion>(GTAmemory::GetGameVersion())) << std::endl;
+			myFile << "Game Version: " << ((g_isEnhanced) ? "Enhanced " : "Legacy ") << VersionString(static_cast<eGameVersion>(GTAmemory::GetGameVersion())) << std::endl;
 			//myFile << "Player Name: " << PLAYER::GET_PLAYER_NAME(-1) << std::endl;
 			myFile << "Date: " << std::setfill('0') << std::setw(2) << t.tm_mday << "/" << std::setfill('0') << std::setw(2) << (t.tm_mon + 1) << "/" << t.tm_year + 1900 << std::endl;
 		}
-
 	}
 
 	FileLogger::~FileLogger()
@@ -69,7 +77,7 @@ namespace ige
 
 	void AddLogWithLocation(const char* file, int line, LogType logType, const std::string& message)
 	{
-		if (static_cast<int>(logType) <= g_loglevel)
+		if (static_cast<int>(logType) <= g_loglevel && ige::myLog.is_open())
 		{
 			const char* basename = strrchr(file, '\\');
 			basename = basename ? basename + 1 : file;

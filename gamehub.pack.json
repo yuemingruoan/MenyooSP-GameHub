@@ -1,0 +1,24 @@
+{
+  "manifest": "gamehub/mod.json",
+  "out": "dist/com.gamehub.gtav.menyoo-2.5.0.zip",
+  "files": [
+    {
+      "from": "Solution/source/_Build/bin/Release/Menyoo.ghmod.dll",
+      "to": "Menyoo.ghmod.dll"
+    },
+    {
+      "from": "Solution/source/_Build/bin/Release/menyooStuff",
+      "to": "menyooStuff"
+    },
+    {
+      "from": "Solution/source/_Build/bin/Release/License.txt",
+      "to": "License.txt",
+      "optional": true
+    },
+    {
+      "from": "Solution/source/_Build/bin/Release/Readme.txt",
+      "to": "Readme.txt",
+      "optional": true
+    }
+  ]
+}

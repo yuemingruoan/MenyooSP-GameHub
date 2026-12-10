@@ -82,7 +82,7 @@ namespace D3D11Hook
         void SearchForDevice()
         {
             s_ResizeBuffersAddr = gmAddress::Scan("48 89 5C 24 ? 48 89 74 24 ? 57 48 81 EC 90 00 00 00 48 8B F1 48 8D 0D");
-            s_EndFrameAddr = gmAddress::Scan("75 0C 44 38 35").GetAt(-0xC8);
+            s_EndFrameAddr = gmAddress::Scan("75 0C 44 38 35 ? ? ? ? 41 8B FF").GetAt(-0xC8);
             g_hWnd = FindWindowW(L"grcWindow", nullptr);
 
             if (s_ResizeBuffersAddr)
