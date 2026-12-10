@@ -88,6 +88,22 @@ jobs:
             !Solution/source/_Build/bin/Release/Trash/
             !Solution/source/_Build/bin/Release/*.map
 
+      - name: Stage GameHub mod package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/gamehub-stage | Out-Null
+          Copy-Item gamehub/mod.json dist/gamehub-stage/mod.json
+          Copy-Item Solution/source/_Build/bin/Release/Menyoo.ghmod.dll dist/gamehub-stage/Menyoo.ghmod.dll
+          Copy-Item -Recurse Solution/source/_Build/bin/Release/menyooStuff dist/gamehub-stage/menyooStuff
+          Copy-Item Solution/source/_Build/bin/Release/License.txt dist/gamehub-stage/License.txt
+          Copy-Item Solution/source/_Build/bin/Release/Readme.txt dist/gamehub-stage/Readme.txt
+
+      - name: Upload GameHub mod package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: MenyooSP-GameHub
+          path: dist/gamehub-stage/
+
   release:
     if: needs.validate-tag.outputs.stable == 'true'
     needs:
@@ -108,8 +124,16 @@ jobs:
           name: MenyooSP
           path: MenyooSP
 
+      - name: Download GameHub mod package artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: MenyooSP-GameHub
+          path: MenyooSP-GameHub
+
       - name: Zip artifact for deployment
-        run: Compress-Archive -Path "MenyooSP/*" -DestinationPath "MenyooSP.zip"
+        run: |
+          Compress-Archive -Path "MenyooSP/*" -DestinationPath "MenyooSP.zip"
+          Compress-Archive -Path "MenyooSP-GameHub/*" -DestinationPath "com.gamehub.gtav.menyoo.zip"
 
       - name: Generate release notes
         shell: bash
@@ -145,4 +169,6 @@ jobs:
           name: ${{ github.ref_name }}
           prerelease: false
           body_path: release-notes.md
-          files: MenyooSP.zip
+          files: |
+            MenyooSP.zip
+            com.gamehub.gtav.menyoo.zip
