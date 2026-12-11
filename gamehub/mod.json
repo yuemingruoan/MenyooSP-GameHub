@@ -5,7 +5,7 @@
   "version": "2.5.0",
   "name": "MenyooSP",
   "description": "Single-player trainer mod for Grand Theft Auto V Legacy (GameHub Standard Native Mod ABI).",
-  "authors": ["时雨"],
+  "authors": ["MAFINS", "ItsJustCurtis", "时雨"],
   "game": {
     "id": "steam:271590"
   },
