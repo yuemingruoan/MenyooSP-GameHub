@@ -1,4 +1,4 @@
-﻿/*
+/*
 * Menyoo PC - Grand Theft Auto V single-player trainer mod
 * Copyright (C) 2019  MAFINS
 *
@@ -12,7 +12,10 @@
 #include "..\Util\ExePath.h"
 #include "..\Util\FileLogger.h"
 #include "..\Menu\Menu.h"
+#include "..\Natives\natives2.h"
 
+#include <algorithm>
+#include <cstring>
 #include <fstream>
 #include <json\single_include\nlohmann\json.hpp>
 #include <set>
@@ -23,6 +26,37 @@ namespace Language
 	std::vector<Lang> allLangs;
 	Lang* selectedLang = nullptr;
 	std::string configLangName = std::string();
+
+	static bool IsChineseName(const std::string& name)
+	{
+		return _strnicmp(name.c_str(), "Chinese", 7) == 0
+			|| _stricmp(name.c_str(), "zh") == 0
+			|| _strnicmp(name.c_str(), "zh_", 3) == 0
+			|| _strnicmp(name.c_str(), "zh-", 3) == 0;
+	}
+
+	static int LoadSelectedLang(Lang* langPtr)
+	{
+		std::for_each(allLangs.begin(), allLangs.end(), [](Lang& l) { l.Dictionary().clear(); });
+		selectedLang = langPtr;
+		if (langPtr == nullptr)
+			return 0;
+
+		std::ifstream stream(langPtr->GetFilePath());
+		try
+		{
+			Json doc = Json::parse(stream);
+			langPtr->Dictionary() = doc;
+			addlog(ige::LogType::LOG_INFO, "Loaded language file " + langPtr->GetFilePath());
+			return 0;
+		}
+		catch (...)
+		{
+			addlog(ige::LogType::LOG_ERROR, "Unable to load language file " + langPtr->GetFilePath());
+			selectedLang = nullptr;
+			return -1;
+		}
+	}
 
 
 	Lang::Lang(std::string aName, std::string aFilePath)
@@ -74,9 +108,6 @@ namespace Language
 			const std::string& filePath = dirpath + "\\" + fn + ext;
 
 			Lang lang(fn, filePath);
-			//std::ifstream stream(filePath);
-			//Json doc = Json::parse(stream);
-			//lang.Dictionary() = doc;
 			allLangs.push_back(lang);
 		}
 
@@ -87,41 +118,30 @@ namespace Language
 
 	std::string GetSelectedLangTitle()
 	{
+		if (selectedLang != nullptr)
+			return selectedLang->GetName();
 		return configLangName.empty() ? "English" : configLangName;
 	}
 	int SetSelectedLangFromConfig()
 	{
 		std::for_each(allLangs.begin(), allLangs.end(), [](Lang& l) { l.Dictionary().clear(); });
 
-		if (configLangName.empty())
+		if (configLangName.empty() || _stricmp(configLangName.c_str(), "English") == 0 || _stricmp(configLangName.c_str(), "auto") == 0)
 		{
 			selectedLang = nullptr;
 			return 0;
 		}
 		for (auto& lang : allLangs)
 		{
-			if (lang.GetName() == configLangName)
+			if (_stricmp(lang.GetName().c_str(), configLangName.c_str()) == 0)
 			{
-				selectedLang = &lang;
-				std::ifstream stream(lang.GetFilePath());
-				try
-				{
-					Json doc = Json::parse(stream);
-					lang.Dictionary() = doc;
-					addlog(ige::LogType::LOG_INFO,  "Loaded language file " + lang.GetFilePath());
-				}
-				catch (...)
-				{
-					addlog(ige::LogType::LOG_ERROR,  "Unable to load language file " + lang.GetFilePath());
-					return -1;
-				}
-
-				return 0;
+				return LoadSelectedLang(&lang);
 			}
 		}
 
-		addlog(ige::LogType::LOG_ERROR,  "Cannot find selected language in memory. Resetting to default");
-		ResetSelectedLang();
+		addlog(ige::LogType::LOG_ERROR, "Cannot find selected language in memory. Resetting to default");
+		configLangName.clear();
+		selectedLang = nullptr;
 		return -1;
 	}
 	int SetSelectedLangFromString(std::string aName)
@@ -135,12 +155,51 @@ namespace Language
 		selectedLang = ptr;
 		if (ptr != nullptr)
 			configLangName = selectedLang->GetName();
+		else
+			configLangName = "English";
 		SetSelectedLangFromConfig();
 	}
 	void ResetSelectedLang()
 	{
-		configLangName.clear();
+		configLangName = "English";
 		selectedLang = nullptr;
+	}
+	void AutoSelectForGameLanguageIfUnset()
+	{
+		// Only auto-select when user has not pinned an explicit language in menyooConfig.ini.
+		if (!configLangName.empty() && _stricmp(configLangName.c_str(), "auto") != 0)
+			return;
+		if (selectedLang != nullptr)
+			return;
+
+		// GTA V LOCALIZATION::GET_CURRENT_LANGUAGE(): 9 = Chinese Traditional, 12 = Chinese Simplified.
+		int gameLang = GET_CURRENT_LANGUAGE();
+		if (gameLang != 9 && gameLang != 12)
+			return;
+
+		for (auto& lang : allLangs)
+		{
+			if (IsChineseName(lang.GetName()))
+			{
+				if (LoadSelectedLang(&lang) == 0)
+				{
+					addlog(ige::LogType::LOG_INFO, "Auto-selected Chinese language for GTA V Chinese locale (" + std::to_string(gameLang) + ").");
+				}
+				return;
+			}
+		}
+	}
+	bool IsChineseSelected()
+	{
+		return selectedLang != nullptr && IsChineseName(selectedLang->GetName());
+	}
+	signed char ResolveSafeFont(signed char font)
+	{
+		// In GTA V Chinese locale, fonts 0 (ChaletLondon) and 4 (ChaletComprime) map to CJK glyphs,
+		// while fonts 1 (HouseScript), 2 (Monospace), and 7 (Pricedown) render missing-glyph boxes.
+		if (IsChineseSelected() && (font == 1 || font == 2 || font == 7))
+			return 0;
+		return font;
 	}
 
 }

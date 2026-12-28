@@ -2,9 +2,9 @@
   "schema_version": 1,
   "package_id": "com.gamehub.gtav.menyoo",
   "kind": "mod",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "name": "MenyooSP",
-  "description": "Single-player trainer mod for Grand Theft Auto V Legacy (GameHub Standard Native Mod ABI).",
+  "description": "Single-player trainer mod for Grand Theft Auto V Legacy (GameHub Standard Native Mod ABI) with automatic Simplified Chinese menu localization and CJK-safe font selection when GTA V runs in Chinese.",
   "authors": ["MAFINS", "ItsJustCurtis", "时雨"],
   "game": {
     "id": "steam:271590"
