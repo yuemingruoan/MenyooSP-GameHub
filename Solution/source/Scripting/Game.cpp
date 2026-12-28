@@ -1,4 +1,4 @@
-﻿/*
+/*
 * Menyoo PC - Grand Theft Auto V single-player trainer mod
 * Copyright (C) 2019  MAFINS
 *
@@ -191,7 +191,7 @@ namespace Game
 		}
 		void SetupDraw(INT8 font, const Vector2& scale, bool centred, bool right_justified, bool outline, RGBA colour, Vector2 wrap)
 		{
-			SET_TEXT_FONT(font);
+			SET_TEXT_FONT(Language::ResolveSafeFont(font));
 			SET_TEXT_SCALE(scale.x, scale.y);
 			SET_TEXT_COLOUR(colour.R, colour.G, colour.B, colour.A);
 			SET_TEXT_WRAP(wrap.x, wrap.y);

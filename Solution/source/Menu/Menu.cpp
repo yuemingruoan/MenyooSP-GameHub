@@ -1241,20 +1241,51 @@ bool null;
 int inull;
 void nullFunc() { return; }
 
+static size_t CountTitleDisplayLength(const std::string& text)
+{
+	size_t units = 0;
+	for (size_t i = 0; i < text.size(); )
+	{
+		unsigned char c = static_cast<unsigned char>(text[i]);
+		if (c < 0x80)
+		{
+			units += 1;
+			i += 1;
+		}
+		else if ((c & 0xE0) == 0xC0)
+		{
+			units += 1;
+			i += 2;
+		}
+		else if ((c & 0xF0) == 0xE0)
+		{
+			units += 2; // CJK wide glyph
+			i += 3;
+		}
+		else
+		{
+			units += 2;
+			i += 4;
+		}
+	}
+	return units;
+}
+
 void AddTitle(std::string text)
 {
 	text = Language::TranslateToSelected(text);
+	INT8 resolvedTitleFont = Language::ResolveSafeFont(font_title);
 
 	if (titleBarStripeVisible)
 	{
-		Game::Print::SetupDraw(font_title, Vector2(0.26, 0.26), true, false, false, titletext);
+		Game::Print::SetupDraw(resolvedTitleFont, Vector2(0.26, 0.26), true, false, false, titletext);
 		Game::Print::drawstringGXT(text, 0.16f + menuPos.x, 0.1406f + menuPos.y);
 		return;
 	}
 
 	Game::Print::setupdraw();
 	if (titletext.A > 0 && titletext.R > 240 && titletext.G > 240 && titletext.B > 240) SET_TEXT_OUTLINE();
-	SET_TEXT_FONT(font_title);
+	SET_TEXT_FONT(resolvedTitleFont);
 
 	SET_TEXT_COLOUR(titletext.R, titletext.G, titletext.B, titletext.A);
 
@@ -1265,7 +1296,7 @@ void AddTitle(std::string text)
 	}
 	else currentOptionY = 0.066f; // X coord
 
-	auto length = text.length();
+	auto length = CountTitleDisplayLength(text);
 
 	FLOAT offset = 0;
 
@@ -1320,18 +1351,20 @@ void AddOption(std::string text, bool& option_code_bool, void(&callback)(), int 
 
 	currentOptionY = currentOptionY * 0.035f + 0.125f;
 
+	INT8 resolvedOptionFont = Language::ResolveSafeFont(font_options);
+	INT8 resolvedSelectionFont = Language::ResolveSafeFont(font_selection);
 	Game::Print::setupdraw();
 	if (Menu::optionTextStroke) SET_TEXT_OUTLINE();
-	if (font_options == 0)
+	if (resolvedOptionFont == 0)
 		SET_TEXT_SCALE(0, 0.33f);
-	SET_TEXT_FONT(font_options);
+	SET_TEXT_FONT(resolvedOptionFont);
 	SET_TEXT_COLOUR(optiontext.R, optiontext.G, optiontext.B, optiontext.A);
 	if (Menu::usingMouseInput ? Menu::currentOptionCount == MouseSupport::mouseSelectedOptionIndex : Menu::currentOptionCount == Menu::selectedOptionIndex)
 	{
-		if (font_selection == 2 || font_selection == 7) tempChar = "  ~b~=="; // Font unsafe
+		if (resolvedSelectionFont == 2 || resolvedSelectionFont == 7) tempChar = "  ~b~=="; // Font unsafe
 		else tempChar = "  ~b~>"; // Font safe
 
-		SET_TEXT_FONT(font_selection);
+		SET_TEXT_FONT(resolvedSelectionFont);
 		SET_TEXT_COLOUR(selectedtext.R, selectedtext.G, selectedtext.B, selectedtext.A);
 		if (IsOptionPressed())
 		{
@@ -1343,7 +1376,7 @@ void AddOption(std::string text, bool& option_code_bool, void(&callback)(), int 
 	}
 	else
 	{
-		if (font_options == 2 || font_options == 7)
+		if (resolvedOptionFont == 2 || resolvedOptionFont == 7)
 			tempChar = "  ~b~=="; // Font unsafe
 		else
 			tempChar = "  ~b~>"; // Font safe
@@ -1486,7 +1519,7 @@ void AddBreak(std::string text)
 
 	Game::Print::setupdraw();
 	if (Menu::optionTextStroke) SET_TEXT_OUTLINE();
-	SET_TEXT_FONT(font_breaks);
+	SET_TEXT_FONT(Language::ResolveSafeFont(font_breaks));
 	SET_TEXT_COLOUR(optionbreaks.R, optionbreaks.G, optionbreaks.B, optionbreaks.A);
 	if (Menu::currentOptionCount == Menu::selectedOptionIndex)
 	{

@@ -44,5 +44,8 @@ namespace Language
 	int SetSelectedLangFromString(std::string aName);
 	void SetSelectedLang(Lang* ptr);
 	void ResetSelectedLang();
+	void AutoSelectForGameLanguageIfUnset();
+	bool IsChineseSelected();
+	signed char ResolveSafeFont(signed char font);
 
 }

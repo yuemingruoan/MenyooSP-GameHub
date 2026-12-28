@@ -14,6 +14,7 @@
 #include "Menu.h"
 #include "MenuConfig.h"
 #include "Keybinds.h"
+#include "Language.h"
 #include "../Submenus/Spooner/ImGuiSpooner.h"
 
 #include "..\Util\FileLogger.h"
@@ -257,6 +258,8 @@ void ThreadMenyooMain()
 			return 0;
 		}, NULL, 0, NULL);
 	}
+
+	Language::AutoSelectForGameLanguageIfUnset();
 
 	addlog(ige::LogType::LOG_TRACE, "Launching MenyooMain");
 	MenyooMain();
