@@ -1300,7 +1300,30 @@ void AddTitle(std::string text)
 
 	FLOAT offset = 0;
 
-	if (length < 15)
+	if (Language::IsChineseSelected())
+	{
+		if (length < 11)
+		{
+			SET_TEXT_SCALE(0.58f, 0.58f);
+			offset = 0.008f;
+		}
+		else if (length < 15)
+		{
+			SET_TEXT_SCALE(0.50f, 0.50f);
+			offset = 0.011f;
+		}
+		else if (length < 19)
+		{
+			SET_TEXT_SCALE(0.44f, 0.44f);
+			offset = 0.013f;
+		}
+		else
+		{
+			SET_TEXT_SCALE(0.38f, 0.38f);
+			offset = 0.015f;
+		}
+	}
+	else if (length < 15)
 		SET_TEXT_SCALE(0.75f, 0.75f);
 	else if (length < 19)
 	{

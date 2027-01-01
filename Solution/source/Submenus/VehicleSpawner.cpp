@@ -11,6 +11,7 @@
 #include "..\Util\FileLogger.h"
 #include "..\Util\VehiclePrices.h"
 #include "..\Menu\Keybinds.h"
+#include "..\Menu\Language.h"
 #include "VehiclePreview3D.h"
 #include "..\Memory\GTAmemory.h"
 
@@ -1087,7 +1088,7 @@ namespace sub
 			FLOAT x_coord = menuPos.x + 0.25f;
 			FLOAT y_coord = currentOptionY + menuPos.y;
 
-			Game::Print::SetupDraw(font_selection, Vector2(0.0f, (font_options == 0? 0.33f:0.4f)), false, true, false, selectedtext,{0, x_coord});
+			Game::Print::SetupDraw(font_selection, Vector2(0.0f, (Language::ResolveSafeFont(font_options) == 0 ? 0.33f : 0.4f)), false, true, false, selectedtext, { 0, x_coord });
 			Game::Print::drawstring("ModelName: " + vehModel.VehicleModelName(), 0, y_coord);
 		}
 

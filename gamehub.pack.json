@@ -1,6 +1,6 @@
 {
   "manifest": "gamehub/mod.json",
-  "out": "dist/com.gamehub.gtav.menyoo-2.5.1.zip",
+  "out": "dist/com.gamehub.gtav.menyoo-2.5.2.zip",
   "files": [
     {
       "from": "Solution/source/_Build/bin/Release/Menyoo.ghmod.dll",
