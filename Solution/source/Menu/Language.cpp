@@ -195,9 +195,9 @@ namespace Language
 	}
 	signed char ResolveSafeFont(signed char font)
 	{
-		// In GTA V Chinese locale, fonts 0 (ChaletLondon) and 4 (ChaletComprime) map to CJK glyphs,
-		// while fonts 1 (HouseScript), 2 (Monospace), and 7 (Pricedown) render missing-glyph boxes.
-		if (IsChineseSelected() && (font == 1 || font == 2 || font == 7))
+		// In GTA V Chinese locales (zh_CN / zh_TW), only font 0 (ChaletLondon) maps to CJK glyphs;
+		// all other fonts (1 HouseScript, 2 Monospace, 4 ChaletComprime, 7 Pricedown, etc.) draw boxes.
+		if (IsChineseSelected() && font != 0)
 			return 0;
 		return font;
 	}
